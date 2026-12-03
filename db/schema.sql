@@ -1,5 +1,6 @@
--- AudioTwin database (AGENTS.md section 6). Run once in the Supabase SQL editor.
--- No screenshots are ever stored. Only the API (service role key) touches these tables.
+-- AudioTwin database (AGENTS.md section 6). Run once against the Neon database, for example
+-- with the Neon SQL editor, or `psql "$DATABASE_URL" -f db/schema.sql`.
+-- No screenshots are ever stored. Only the API (using DATABASE_URL) touches these tables.
 
 create extension if not exists pgcrypto;
 

@@ -61,7 +61,7 @@ If two people are each other's twins, their **"How you're connected" cards shoul
 | Frontend | React 18, TypeScript (strict), Vite |
 | API | Vercel serverless functions (TypeScript) |
 | Reading screenshots | Open-weight vision model on Cloudflare Workers AI |
-| Database | Supabase (Postgres) with row-level security |
+| Database | Neon (serverless Postgres), connected via Vercel's integration, with row-level security |
 | Chat safety | Llama Guard classifier on Cloudflare Workers AI + keyword filter |
 | Rate limiting | Upstash Redis |
 | Tests | Vitest |
@@ -98,7 +98,7 @@ audiotwin/
 │   ├── lib/api.ts         # calls to /api
 │   └── styles/theme.css   # design tokens
 ├── public/examples/       # made-up example screenshots shown on the Upload page
-├── supabase/schema.sql    # tables, indexes, row-level security
+├── db/schema.sql          # tables, indexes, row-level security
 └── .github/workflows/ci.yml
 ```
 
@@ -111,7 +111,7 @@ npm test                     # matching engine tests
 npx vercel dev               # app + API on http://localhost:3000
 ```
 
-Create the database by running `supabase/schema.sql` in the Supabase SQL editor.
+Create the database by running `db/schema.sql` against your Neon database (the Neon SQL editor, or `psql "$DATABASE_URL" -f db/schema.sql`).
 
 ## Status
 

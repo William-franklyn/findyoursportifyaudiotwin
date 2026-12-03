@@ -30,7 +30,7 @@ The owner is a CS student who **wants to understand every change**. For every fi
 - **Frontend:** React 18 + TypeScript (`strict: true`) + Vite. No UI framework; plain CSS with the tokens in `src/styles/theme.css`.
 - **API:** Vercel serverless functions in `api/` (TypeScript, Node runtime).
 - **Shared logic:** `shared/` holds pure functions with no I/O, imported by both `api/` and `src/`. All matching logic lives here.
-- **Database:** Supabase Postgres. The browser **never** talks to Supabase directly. Only `api/` functions do, using the service-role key. Row-level security is enabled with no public policies.
+- **Database:** Neon Postgres, connected to the project through Vercel's Neon integration. The browser **never** talks to the database directly. Only `api/` functions do, using `DATABASE_URL`. Row-level security is enabled with no public policies.
 - **Vision model:** Cloudflare Workers AI, an open-weight vision-language model. Check Cloudflare's current model list for the best available vision model and put its id in `VISION_MODEL` (env var), not in code.
 - **Validation:** `zod` for every API input and every model output.
 - **Rate limiting:** Upstash Redis, sliding window per IP.
@@ -136,14 +136,14 @@ Use the made-up entries in `shared/fixtures/`. Never put real users' data in fix
 
 ---
 
-## 6. Database (`supabase/schema.sql`)
+## 6. Database (`db/schema.sql`)
 
 Already drafted. Tables: `entries`, `matches`, `reports`. Key rules:
 - No image columns.
 - `song_key` (normalized song title) is indexed for candidate lookup; `fingerprint` (exact) is indexed too.
 - The private management link holds a random token; only its **SHA-256 hash** is stored (`manage_token_hash`).
 - Consent flags each have a timestamp, plus `terms_version`.
-- Entries older than **90 days** are deleted by a scheduled job (Supabase cron or a GitHub Actions workflow calling `api/cleanup.ts` with a secret).
+- Entries older than **90 days** are deleted by a scheduled job (a Vercel Cron job or a GitHub Actions workflow calling `api/cleanup.ts` with a secret).
 
 ---
 
@@ -185,7 +185,7 @@ Already drafted. Tables: `entries`, `matches`, `reports`. Key rules:
 
 **Encryption and who can read messages**
 - Messages are **not end-to-end encrypted**: the server must read each message to check it, and reported chats must be reviewable. Say this plainly on the Privacy page and at the top of each chat.
-- They **are** encrypted in transit (HTTPS) and at rest (Supabase encrypts its storage).
+- They **are** encrypted in transit (HTTPS) and at rest (Neon encrypts its storage).
 - Only the API reads messages. A human (the owner) sees a chat only through `/admin`, and only when it was reported or flagged.
 
 **Other rules**
