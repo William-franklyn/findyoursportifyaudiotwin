@@ -239,7 +239,7 @@ Mood: a late-night listening room. Dark, glowing, playful, confident.
 **Disclaimer (top of Terms):**
 > AudioTwin is an independent, non-commercial project built by a student for fun and learning. It is not affiliated with, endorsed by, or connected to Spotify in any way. "Spotify" and "Wrapped" are trademarks of Spotify AB. Matches are suggestions, not guarantees. The site is provided "as is", without any promise that it will always work or stay online. Use it at your own risk: only share contact details you're comfortable sharing, and treat anyone you meet through the site as a stranger. You must be 18 or older.
 
-**Privacy page must say:** what is stored (the details read from your two screenshots, consent records, chat messages for 30 days), that messages are checked automatically for safety and are not end-to-end encrypted, that a person reads a chat only if it is reported or flagged, what is not stored (screenshots), who can see what and when, the 90-day auto-delete, how to delete now, and a contact email (`CONTACT_EMAIL` env var).
+**Privacy page must say:** what is stored (the details read from your two screenshots, consent records, chat messages for 30 days), that messages are checked automatically for safety and are not end-to-end encrypted, that a person reads a chat only if it is reported or flagged, what is not stored (screenshots), who can see what and when, the 90-day auto-delete, how to delete now, and a contact email (`VITE_CONTACT_EMAIL` env var; VITE_-prefixed so the browser build can read it).
 
 ---
 

@@ -1,0 +1,7 @@
+{
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "functions": {
+    "api/read-screenshot.ts": { "maxDuration": 30 }
+  },
+  "crons": [{ "path": "/api/cleanup", "schedule": "0 7 * * *" }]
+}

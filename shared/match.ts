@@ -75,8 +75,11 @@ export function compareConnections(a: Connection, b: Connection): MatchResult {
 }
 
 // True if two entries are so alike (same twin card AND same connection) that they are probably
-// the same person's screenshots uploaded twice, not two different twins (section 4.4).
-function isLikelyDuplicateUpload(a: EntryInput, b: EntryInput): boolean {
+// the same person's screenshots uploaded twice, not two different twins (section 4.4). Exported
+// so api/entries.ts can also use it to flag likely COPIED screenshots (section 7): the two cases
+// look identical from here, so the API layer is the one that decides to surface a flagged
+// "possibly copied" match instead of silently skipping the pair the way findMatches does.
+export function isLikelyDuplicateUpload(a: EntryInput, b: EntryInput): boolean {
   return deepEqual(a.twin, b.twin) && deepEqual(a.connection, b.connection);
 }
 
