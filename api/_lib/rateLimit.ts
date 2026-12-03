@@ -1,43 +1,56 @@
 // Phase 2/5: sliding-window rate limiting per IP, using Upstash Redis (AGENTS.md section 2).
-import { Ratelimit } from "@upstash/ratelimit";
-import { Redis } from "@upstash/redis";
+//
+// Imports are dynamic and deferred into checkRateLimit's own try/catch, on purpose. A *static*
+// top-level `import { Redis } from "@upstash/redis"` runs when Node loads this module, before
+// any try/catch of ours exists in the call stack -- if that import itself throws (a version
+// mismatch with the Node runtime, for example), it crashes the whole function with a raw,
+// non-JSON error that bypasses safeHandler entirely. Loading the packages with `await import()`
+// inside a try/catch means a broken dependency can only ever disable rate limiting, never take
+// the whole request down with it.
 import type { IncomingHttpHeaders } from "http";
 
 type Window = `${number} ${"s" | "m" | "h" | "d"}`;
+type RatelimitInstance = { limit(identifier: string): Promise<{ success: boolean }> };
 
-function buildRedisClient(): Redis | null {
-  if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) return null;
-  try {
-    return new Redis({ url: process.env.UPSTASH_REDIS_REST_URL, token: process.env.UPSTASH_REDIS_REST_TOKEN });
-  } catch (e) {
-    console.error("Could not create the Upstash Redis client, rate limiting is disabled:", e);
-    return null;
+let setupPromise: Promise<{
+  makeLimiter: (prefix: string, limit: number, window: Window) => RatelimitInstance;
+} | null> | null = null;
+
+async function getSetup() {
+  if (!setupPromise) {
+    setupPromise = (async () => {
+      try {
+        const [{ Ratelimit }, { Redis }] = await Promise.all([import("@upstash/ratelimit"), import("@upstash/redis")]);
+        if (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN) return null;
+        const redis = new Redis({ url: process.env.UPSTASH_REDIS_REST_URL, token: process.env.UPSTASH_REDIS_REST_TOKEN });
+        return {
+          makeLimiter: (prefix: string, limit: number, window: Window) =>
+            new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(limit, window), prefix }) as RatelimitInstance,
+        };
+      } catch (e) {
+        console.error("Could not set up Upstash rate limiting, disabling it:", e);
+        return null;
+      }
+    })();
   }
+  return setupPromise;
 }
 
-const redis = buildRedisClient();
+const limiters = new Map<string, RatelimitInstance>();
 
-const limiters = new Map<string, Ratelimit>();
-
-function limiterFor(name: string, limit: number, window: Window): Ratelimit | null {
-  if (!redis) return null;
-  const key = `${name}:${limit}:${window}`;
-  let limiter = limiters.get(key);
-  if (!limiter) {
-    limiter = new Ratelimit({ redis, limiter: Ratelimit.slidingWindow(limit, window), prefix: `audiotwin:${name}` });
-    limiters.set(key, limiter);
-  }
-  return limiter;
-}
-
-// True if the request is allowed. Fails OPEN (allows the request) when Redis isn't configured,
-// so local dev without Upstash credentials still works -- and also if the Redis call itself
-// errors (bad credentials, a network blip), since rate limiting is a safety feature and should
-// never be the reason a whole request crashes with a 500.
+// True if the request is allowed. Fails OPEN (allows the request) whenever rate limiting isn't
+// available for any reason -- not configured, a broken dependency, a network blip -- since it's
+// a safety feature and should never be the reason a request fails outright.
 export async function checkRateLimit(name: string, identifier: string, limit: number, window: Window): Promise<boolean> {
   try {
-    const limiter = limiterFor(name, limit, window);
-    if (!limiter) return true;
+    const setup = await getSetup();
+    if (!setup) return true;
+    const key = `${name}:${limit}:${window}`;
+    let limiter = limiters.get(key);
+    if (!limiter) {
+      limiter = setup.makeLimiter(`audiotwin:${name}`, limit, window);
+      limiters.set(key, limiter);
+    }
     const { success } = await limiter.limit(identifier);
     return success;
   } catch (e) {
