@@ -4,6 +4,7 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import type { ListeningTime, Tier, TwinCard } from "../shared/types";
 import { sql } from "./_lib/db";
 import { entryIdForToken, tokenFromRequest } from "./_lib/auth";
+import { safeHandler } from "./_lib/safeHandler";
 
 interface EntryRow {
   id: string;
@@ -45,7 +46,7 @@ interface MatchRow {
   other_wants_chat_at_signup: boolean;
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") {
     res.status(405).json({ ok: false, reason: "Use GET." });
     return;
@@ -146,3 +147,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     matches,
   });
 }
+
+export default safeHandler(handler);

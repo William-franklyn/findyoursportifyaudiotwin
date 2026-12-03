@@ -11,6 +11,7 @@ import type { EntryInput, ListeningTime, Tier, TwinCard } from "../shared/types"
 import { sql } from "./_lib/db";
 import { generateManageToken, hashManageToken } from "./_lib/token";
 import { checkRateLimit, clientIp } from "./_lib/rateLimit";
+import { safeHandler } from "./_lib/safeHandler";
 
 const TERMS_VERSION = process.env.TERMS_VERSION ?? "unknown";
 
@@ -65,7 +66,7 @@ interface MatchOut {
   reasons: string[] | null;
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {
     res.status(405).json({ ok: false, reason: "Use POST." });
     return;
@@ -164,3 +165,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   res.status(200).json({ ok: true, manageToken: token, entryId, matches: out });
 }
+
+export default safeHandler(handler);

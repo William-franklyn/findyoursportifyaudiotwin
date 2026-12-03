@@ -7,10 +7,11 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
 import { sql } from "./_lib/db";
 import { isAdminAuthorized } from "./_lib/admin";
+import { safeHandler } from "./_lib/safeHandler";
 
 const actionSchema = z.object({ entryId: z.string().uuid(), findable: z.boolean() });
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+async function handler(req: VercelRequest, res: VercelResponse) {
   if (!isAdminAuthorized(req)) {
     res.status(401).json({ ok: false, reason: "Unauthorized." });
     return;
@@ -55,3 +56,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   res.status(405).json({ ok: false, reason: "Use GET or POST." });
 }
+
+export default safeHandler(handler);

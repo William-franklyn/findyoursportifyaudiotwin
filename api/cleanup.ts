@@ -5,8 +5,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { RETENTION_DAYS } from "../shared/config";
 import { sql } from "./_lib/db";
+import { safeHandler } from "./_lib/safeHandler";
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+async function handler(req: VercelRequest, res: VercelResponse) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.authorization !== `Bearer ${secret}`) {
     res.status(401).json({ ok: false, reason: "Unauthorized." });
@@ -20,3 +21,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   res.status(200).json({ ok: true, deleted: deleted.length });
 }
+
+export default safeHandler(handler);

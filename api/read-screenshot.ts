@@ -6,6 +6,7 @@ import { z } from "zod";
 import { connectionReadingSchema, twinCardReadingSchema, type ConnectionReading, type TwinCardReading } from "../shared/schemas";
 import { askVisionModel, VisionModelError } from "./_lib/vision";
 import { checkRateLimit, clientIp } from "./_lib/rateLimit";
+import { safeHandler } from "./_lib/safeHandler";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
@@ -51,7 +52,7 @@ function parseModelJson(kind: "twin" | "connection", text: string): TwinCardRead
   }
 }
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {
     res.status(405).json({ ok: false, reason: "Use POST." });
     return;
@@ -113,3 +114,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   res.status(200).json({ ok: true, data: reading.data, confidence: reading.confidence });
 }
+
+export default safeHandler(handler);

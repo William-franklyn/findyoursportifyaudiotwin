@@ -11,6 +11,7 @@ import { classifyMessage } from "./_lib/moderationModel";
 import { sql } from "./_lib/db";
 import { entryIdForToken, tokenFromRequest } from "./_lib/auth";
 import { checkRateLimit } from "./_lib/rateLimit";
+import { safeHandler } from "./_lib/safeHandler";
 
 const STRIKES_TO_HIDE = 3; // AGENTS.md section 7b: "3 strikes -> chat closed and entry hidden"
 
@@ -64,7 +65,7 @@ const actionSchema = z.object({
   body: z.string().max(1000).optional(),
 });
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+async function handler(req: VercelRequest, res: VercelResponse) {
   const token = tokenFromRequest(req);
   if (!token) {
     res.status(401).json({ ok: false, reason: "Missing manage link." });
@@ -195,3 +196,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const refreshed = await loadMatch(matchId, entryId);
   res.status(200).json({ ok: true, ...(refreshed ? chatState(refreshed, entryId) : {}) });
 }
+
+export default safeHandler(handler);

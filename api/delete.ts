@@ -2,8 +2,9 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { sql } from "./_lib/db";
 import { entryIdForToken, tokenFromRequest } from "./_lib/auth";
+import { safeHandler } from "./_lib/safeHandler";
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST" && req.method !== "DELETE") {
     res.status(405).json({ ok: false, reason: "Use POST or DELETE." });
     return;
@@ -24,3 +25,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   await sql`delete from entries where id = ${entryId}`;
   res.status(200).json({ ok: true });
 }
+
+export default safeHandler(handler);

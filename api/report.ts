@@ -6,10 +6,11 @@ import { REPORTS_TO_HIDE } from "../shared/config";
 import { sql } from "./_lib/db";
 import { entryIdForToken, tokenFromRequest } from "./_lib/auth";
 import { checkRateLimit, clientIp } from "./_lib/rateLimit";
+import { safeHandler } from "./_lib/safeHandler";
 
 const bodySchema = z.object({ matchId: z.string().uuid(), reason: z.string().max(500).optional() });
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST") {
     res.status(405).json({ ok: false, reason: "Use POST." });
     return;
@@ -55,3 +56,5 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   res.status(200).json({ ok: true });
 }
+
+export default safeHandler(handler);
