@@ -6,7 +6,7 @@ export default function App() {
   return (
     <main>
       <h1>{APP_NAME}</h1>
-      <p>{TAGLINE}. Coming soon.</p>
+      <p>{TAGLINE} Coming soon.</p>
       <footer style={{ color: "var(--muted)", fontSize: 12, marginTop: 48 }}>
         A hobby project for fun and learning. Not affiliated with Spotify. 18+ only.
       </footer>
