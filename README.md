@@ -60,7 +60,7 @@ If two people are each other's twins, their **"How you're connected" cards shoul
 |---|---|
 | Frontend | React 18, TypeScript (strict), Vite |
 | API | Vercel serverless functions (TypeScript) |
-| Reading screenshots | Open-weight vision model on Cloudflare Workers AI |
+| Reading screenshots | Vision-capable model on Groq |
 | Database | Neon (serverless Postgres), connected via Vercel's integration, with row-level security |
 | Chat safety | Llama Guard classifier on Cloudflare Workers AI + keyword filter |
 | Rate limiting | Upstash Redis |

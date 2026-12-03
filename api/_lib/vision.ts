@@ -1,33 +1,33 @@
-// Phase 2: calls Cloudflare Workers AI's vision model to read one Audio Twin screenshot.
+// Phase 2: calls Groq's API to read one Audio Twin screenshot with a vision-capable model.
 //
-// Note for the owner: Cloudflare's request/response shape depends on which model you put in
-// VISION_MODEL. This uses the "messages with an image_url content block" format (the same shape
-// OpenAI's vision API uses), which is what Llama 3.2 Vision and most current Workers AI vision
-// models expect. Check this against Cloudflare's docs for whichever model you actually pick, since
-// there is no way to call a live model from here to confirm it.
-const CF_ACCOUNT = process.env.CLOUDFLARE_ACCOUNT_ID ?? "";
-const CF_TOKEN = process.env.CLOUDFLARE_API_TOKEN ?? "";
+// Switched from Cloudflare Workers AI to Groq at the owner's request. Groq's chat completions
+// endpoint is OpenAI-compatible: POST https://api.groq.com/openai/v1/chat/completions with
+// Authorization: Bearer $GROQ_API_KEY. Check Groq's current model list for the best available
+// vision-capable model and put its id in VISION_MODEL (env var), not in code. The chat-safety
+// classifier (api/_lib/moderationModel.ts) still uses Cloudflare Workers AI; only this reader
+// moved.
+const GROQ_API_KEY = process.env.GROQ_API_KEY ?? "";
 const VISION_MODEL = process.env.VISION_MODEL ?? "";
 
 export class VisionModelError extends Error {}
 
-interface WorkersAiResponse {
-  success: boolean;
-  errors?: unknown;
-  result?: { response?: unknown };
+interface GroqResponse {
+  error?: { message?: string };
+  choices?: { message?: { content?: string } }[];
 }
 
 // `imageDataUrl` is a full data URL ("data:image/jpeg;base64,...."). It is only ever held in
 // memory for this one call: never written to disk, a database, or a log line.
 export async function askVisionModel(imageDataUrl: string, prompt: string): Promise<string> {
-  if (!CF_ACCOUNT || !CF_TOKEN || !VISION_MODEL) {
-    throw new VisionModelError("Missing CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN or VISION_MODEL.");
+  if (!GROQ_API_KEY || !VISION_MODEL) {
+    throw new VisionModelError("Missing GROQ_API_KEY or VISION_MODEL.");
   }
 
-  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT}/ai/run/${VISION_MODEL}`, {
+  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
-    headers: { Authorization: `Bearer ${CF_TOKEN}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({
+      model: VISION_MODEL,
       messages: [
         {
           role: "user",
@@ -42,15 +42,18 @@ export async function askVisionModel(imageDataUrl: string, prompt: string): Prom
     }),
   });
 
-  let data: WorkersAiResponse;
+  let data: GroqResponse;
   try {
-    data = (await r.json()) as WorkersAiResponse;
+    data = (await r.json()) as GroqResponse;
   } catch {
     throw new VisionModelError(`Vision model returned a non-JSON response (HTTP ${r.status}).`);
   }
-  if (!data.success) {
-    throw new VisionModelError(`Vision model call failed: ${JSON.stringify(data.errors ?? "unknown error")}`);
+  if (data.error) {
+    throw new VisionModelError(`Vision model call failed: ${data.error.message ?? "unknown error"}`);
   }
-  const answer = data.result?.response;
-  return typeof answer === "string" ? answer : JSON.stringify(answer);
+  const answer = data.choices?.[0]?.message?.content;
+  if (typeof answer !== "string") {
+    throw new VisionModelError("Vision model returned an unexpected response shape (HTTP " + r.status + ").");
+  }
+  return answer;
 }

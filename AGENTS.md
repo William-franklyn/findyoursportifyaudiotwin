@@ -31,7 +31,7 @@ The owner is a CS student who **wants to understand every change**. For every fi
 - **API:** Vercel serverless functions in `api/` (TypeScript, Node runtime).
 - **Shared logic:** `shared/` holds pure functions with no I/O, imported by both `api/` and `src/`. All matching logic lives here.
 - **Database:** Neon Postgres, connected to the project through Vercel's Neon integration. The browser **never** talks to the database directly. Only `api/` functions do, using `DATABASE_URL`. Row-level security is enabled with no public policies.
-- **Vision model:** Cloudflare Workers AI, an open-weight vision-language model. Check Cloudflare's current model list for the best available vision model and put its id in `VISION_MODEL` (env var), not in code.
+- **Vision model:** Groq, via its OpenAI-compatible chat completions API (switched from Cloudflare Workers AI). Check Groq's current model list for the best available vision-capable model and put its id in `VISION_MODEL` (env var), not in code.
 - **Validation:** `zod` for every API input and every model output.
 - **Rate limiting:** Upstash Redis, sliding window per IP.
 - **Tests:** Vitest. CI runs type-check, tests and build on every push.
