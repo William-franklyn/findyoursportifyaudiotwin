@@ -3,9 +3,7 @@ dist
 .env
 .env.local
 .vercel
-
-
-
+*.tsbuildinfo
 
 # never commit real screenshots
 screenshots/
