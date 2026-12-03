@@ -7,6 +7,12 @@ import type { VercelRequest, VercelResponse } from "@vercel/node";
 
 type Handler = (req: VercelRequest, res: VercelResponse) => Promise<void> | void;
 
+// TEMPORARY while tracking down the upload bug: include the real exception message in the
+// response so it shows up directly on the Upload page, instead of only in Vercel's logs.
+// This leaks a bit of server-side detail to the client, which is fine for now but should be
+// turned back to a generic message (see the commented line below) once the bug is found.
+const DEBUG = true;
+
 export function safeHandler(handler: Handler): Handler {
   return async (req: VercelRequest, res: VercelResponse) => {
     try {
@@ -14,7 +20,11 @@ export function safeHandler(handler: Handler): Handler {
     } catch (e) {
       console.error("Unhandled error in API handler:", e);
       if (!res.headersSent) {
-        res.status(500).json({ ok: false, reason: "Something went wrong on our end. Please try again." });
+        const detail = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+        res.status(500).json({
+          ok: false,
+          reason: DEBUG ? `Server crashed: ${detail}` : "Something went wrong on our end. Please try again.",
+        });
       }
     }
   };
