@@ -1,0 +1,11 @@
+node_modules
+dist
+.env
+.env.local
+.vercel
+
+
+
+
+# never commit real screenshots
+screenshots/
