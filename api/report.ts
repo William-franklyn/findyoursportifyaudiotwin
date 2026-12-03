@@ -2,11 +2,11 @@
 // entry set findable = false automatically, pending review.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { REPORTS_TO_HIDE } from "../shared/config";
-import { sql } from "./_lib/db";
-import { entryIdForToken, tokenFromRequest } from "./_lib/auth";
-import { checkRateLimit, clientIp } from "./_lib/rateLimit";
-import { safeHandler } from "./_lib/safeHandler";
+import { REPORTS_TO_HIDE } from "../shared/config.js";
+import { sql } from "./_lib/db.js";
+import { entryIdForToken, tokenFromRequest } from "./_lib/auth.js";
+import { checkRateLimit, clientIp } from "./_lib/rateLimit.js";
+import { safeHandler } from "./_lib/safeHandler.js";
 
 const bodySchema = z.object({ matchId: z.string().uuid(), reason: z.string().max(500).optional() });
 

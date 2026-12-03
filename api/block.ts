@@ -2,9 +2,9 @@
 // the block.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { sql } from "./_lib/db";
-import { entryIdForToken, tokenFromRequest } from "./_lib/auth";
-import { safeHandler } from "./_lib/safeHandler";
+import { sql } from "./_lib/db.js";
+import { entryIdForToken, tokenFromRequest } from "./_lib/auth.js";
+import { safeHandler } from "./_lib/safeHandler.js";
 
 const bodySchema = z.object({ matchId: z.string().uuid() });
 

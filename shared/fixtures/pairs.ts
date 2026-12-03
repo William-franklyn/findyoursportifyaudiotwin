@@ -2,7 +2,7 @@
 // screenshot data here. Each export is a pair of entries as two people would upload them: both
 // read the same underlying "How you're connected" card, slightly differently, because each
 // came from an independent vision-model reading of a screenshot.
-import type { Connection, EntryInput, TwinCard } from "../types";
+import type { Connection, EntryInput, TwinCard } from "../types.js";
 
 const twinOfA: TwinCard = {
   city: "Porto", country: "Portugal", age: 27, starSign: "Pisces",

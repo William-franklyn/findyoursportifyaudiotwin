@@ -6,12 +6,12 @@
 // both tapped "Start chat" for this specific match (action "start").
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { checkMessage } from "../shared/moderation";
-import { classifyMessage } from "./_lib/moderationModel";
-import { sql } from "./_lib/db";
-import { entryIdForToken, tokenFromRequest } from "./_lib/auth";
-import { checkRateLimit } from "./_lib/rateLimit";
-import { safeHandler } from "./_lib/safeHandler";
+import { checkMessage } from "../shared/moderation.js";
+import { classifyMessage } from "./_lib/moderationModel.js";
+import { sql } from "./_lib/db.js";
+import { entryIdForToken, tokenFromRequest } from "./_lib/auth.js";
+import { checkRateLimit } from "./_lib/rateLimit.js";
+import { safeHandler } from "./_lib/safeHandler.js";
 
 const STRIKES_TO_HIDE = 3; // AGENTS.md section 7b: "3 strikes -> chat closed and entry hidden"
 

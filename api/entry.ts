@@ -1,10 +1,10 @@
 // Phase 3: GET your own entry and its matches, using the private manage token (api/_lib/auth.ts).
 // Powers the Result page (right after upload) and the Manage page (coming back later).
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import type { ListeningTime, Tier, TwinCard } from "../shared/types";
-import { sql } from "./_lib/db";
-import { entryIdForToken, tokenFromRequest } from "./_lib/auth";
-import { safeHandler } from "./_lib/safeHandler";
+import type { ListeningTime, Tier, TwinCard } from "../shared/types.js";
+import { sql } from "./_lib/db.js";
+import { entryIdForToken, tokenFromRequest } from "./_lib/auth.js";
+import { safeHandler } from "./_lib/safeHandler.js";
 
 interface EntryRow {
   id: string;

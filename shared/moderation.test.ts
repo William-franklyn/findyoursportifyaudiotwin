@@ -1,6 +1,6 @@
 // Phase 5 tests for shared/moderation.ts (AGENTS.md section 7b).
 import { describe, expect, it } from "vitest";
-import { checkMessage } from "./moderation";
+import { checkMessage } from "./moderation.js";
 
 describe("checkMessage", () => {
   it("allows an ordinary message about music", () => {

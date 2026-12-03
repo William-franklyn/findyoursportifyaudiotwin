@@ -2,8 +2,8 @@
 // token itself travels in an Authorization header, never in a URL, so it can't end up in a
 // server access log the way a query string could.
 import type { VercelRequest } from "@vercel/node";
-import { sql } from "./db";
-import { hashManageToken } from "./token";
+import { sql } from "./db.js";
+import { hashManageToken } from "./token.js";
 
 export function tokenFromRequest(req: VercelRequest): string | null {
   const header = req.headers.authorization;

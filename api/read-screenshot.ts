@@ -3,10 +3,10 @@
 // anywhere except the one call to the vision model below.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { connectionReadingSchema, twinCardReadingSchema, type ConnectionReading, type TwinCardReading } from "../shared/schemas";
-import { askVisionModel, VisionModelError } from "./_lib/vision";
-import { checkRateLimit, clientIp } from "./_lib/rateLimit";
-import { safeHandler } from "./_lib/safeHandler";
+import { connectionReadingSchema, twinCardReadingSchema, type ConnectionReading, type TwinCardReading } from "../shared/schemas.js";
+import { askVisionModel, VisionModelError } from "./_lib/vision.js";
+import { checkRateLimit, clientIp } from "./_lib/rateLimit.js";
+import { safeHandler } from "./_lib/safeHandler.js";
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 

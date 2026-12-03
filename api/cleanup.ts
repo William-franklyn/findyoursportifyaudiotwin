@@ -3,9 +3,9 @@
 // way the caller must send Authorization: Bearer $CRON_SECRET (Vercel's Cron sends this
 // automatically when CRON_SECRET is set as an env var).
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { RETENTION_DAYS } from "../shared/config";
-import { sql } from "./_lib/db";
-import { safeHandler } from "./_lib/safeHandler";
+import { RETENTION_DAYS } from "../shared/config.js";
+import { sql } from "./_lib/db.js";
+import { safeHandler } from "./_lib/safeHandler.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
   const secret = process.env.CRON_SECRET;

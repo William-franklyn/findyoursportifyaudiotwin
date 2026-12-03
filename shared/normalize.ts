@@ -6,7 +6,7 @@
 // the edit-distance check as equal. Dropping punctuation and spaces entirely instead (both become
 // "raye") fixes that and still satisfies every other rule, because normalized text is only ever
 // used for comparisons here, never shown to a person (the UI always displays the original text).
-import { FUZZY_MAX_EDITS, FUZZY_MIN_LENGTH } from "./config";
+import { FUZZY_MAX_EDITS, FUZZY_MIN_LENGTH } from "./config.js";
 
 // Lowercase, strip accents ("e with an accent" reads as plain "e"), and drop everything that
 // isn't a letter or digit.

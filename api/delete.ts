@@ -1,8 +1,8 @@
 // Phase 3: delete your entry, and its matches and messages, immediately (AGENTS.md section 7).
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { sql } from "./_lib/db";
-import { entryIdForToken, tokenFromRequest } from "./_lib/auth";
-import { safeHandler } from "./_lib/safeHandler";
+import { sql } from "./_lib/db.js";
+import { entryIdForToken, tokenFromRequest } from "./_lib/auth.js";
+import { safeHandler } from "./_lib/safeHandler.js";
 
 async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "POST" && req.method !== "DELETE") {

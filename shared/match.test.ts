@@ -1,7 +1,7 @@
 // Phase 1 (AGENTS.md section 4.6): required tests, using made-up fixtures only.
 import { describe, expect, it } from "vitest";
-import { normalizeText } from "./normalize";
-import { compareConnections, findMatches } from "./match";
+import { normalizeText } from "./normalize.js";
+import { compareConnections, findMatches } from "./match.js";
 import {
   identicalPair,
   hopReversedAndRecasedPair,
@@ -12,7 +12,7 @@ import {
   differentHopPair,
   accentsAndPunctuationPair,
   duplicateUploadPair,
-} from "./fixtures/pairs";
+} from "./fixtures/pairs.js";
 
 describe("matching engine", () => {
   it("identical connection cards -> match", () => {

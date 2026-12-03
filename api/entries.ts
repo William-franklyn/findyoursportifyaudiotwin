@@ -4,14 +4,14 @@
 // returned ONCE, here only: only its hash is ever stored (api/_lib/token.ts).
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { consentSchema, connectionSchema, twinCardSchema } from "../shared/schemas";
-import { compareConnections, fingerprint, isLikelyDuplicateUpload } from "../shared/match";
-import { normalizeText } from "../shared/normalize";
-import type { EntryInput, ListeningTime, Tier, TwinCard } from "../shared/types";
-import { sql } from "./_lib/db";
-import { generateManageToken, hashManageToken } from "./_lib/token";
-import { checkRateLimit, clientIp } from "./_lib/rateLimit";
-import { safeHandler } from "./_lib/safeHandler";
+import { consentSchema, connectionSchema, twinCardSchema } from "../shared/schemas.js";
+import { compareConnections, fingerprint, isLikelyDuplicateUpload } from "../shared/match.js";
+import { normalizeText } from "../shared/normalize.js";
+import type { EntryInput, ListeningTime, Tier, TwinCard } from "../shared/types.js";
+import { sql } from "./_lib/db.js";
+import { generateManageToken, hashManageToken } from "./_lib/token.js";
+import { checkRateLimit, clientIp } from "./_lib/rateLimit.js";
+import { safeHandler } from "./_lib/safeHandler.js";
 
 const TERMS_VERSION = process.env.TERMS_VERSION ?? "unknown";
 

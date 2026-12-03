@@ -5,9 +5,9 @@
 // needs something to call. Added it rather than shipping a page with nothing behind it.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { sql } from "./_lib/db";
-import { isAdminAuthorized } from "./_lib/admin";
-import { safeHandler } from "./_lib/safeHandler";
+import { sql } from "./_lib/db.js";
+import { isAdminAuthorized } from "./_lib/admin.js";
+import { safeHandler } from "./_lib/safeHandler.js";
 
 const actionSchema = z.object({ entryId: z.string().uuid(), findable: z.boolean() });
 

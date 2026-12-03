@@ -2,8 +2,8 @@
 // The "How you're connected" card is the fingerprint: both twins see the same one, so it is the
 // only thing two entries are compared on (section 4.1). Twin cards describe the OTHER person and
 // are never compared against each other.
-import type { Connection, EntryInput, MatchResult, PartName, Tier } from "./types";
-import { normalizeArtists, normalizeText, sameArtistSet, sameFuzzy } from "./normalize";
+import type { Connection, EntryInput, MatchResult, PartName, Tier } from "./types.js";
+import { normalizeArtists, normalizeText, sameArtistSet, sameFuzzy } from "./normalize.js";
 
 // An exact key for a connection card, for the database index (AGENTS.md section 6). This is NOT
 // fuzzy: a vision-model misread can give two different fingerprints for what is really the same
