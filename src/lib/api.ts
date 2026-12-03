@@ -8,18 +8,31 @@ export interface Confidence {
 
 export type ReadResult<T> = { ok: true; data: T; confidence: Confidence } | { ok: false; reason: string };
 
+// Every endpoint in this app replies with JSON, including on its own errors (400s, etc). But a
+// platform-level failure in front of our code -- for example a request body that's too large --
+// can return a plain-text or HTML error page instead. Falling back to a message that includes
+// the HTTP status turns "Unexpected token '<'..." into something a person can act on.
+async function parseJsonResponse<T>(res: Response): Promise<T> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return { ok: false, reason: `Server error (HTTP ${res.status}). Try a smaller image, or try again in a moment.` } as T;
+  }
+}
+
 async function postJson<T>(path: string, body: unknown, token?: string): Promise<T> {
   const res = await fetch(path, {
     method: "POST",
     headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(body),
   });
-  return (await res.json()) as T;
+  return parseJsonResponse<T>(res);
 }
 
 async function getJson<T>(path: string, token: string): Promise<T> {
   const res = await fetch(path, { headers: { Authorization: `Bearer ${token}` } });
-  return (await res.json()) as T;
+  return parseJsonResponse<T>(res);
 }
 
 export function readScreenshot(kind: "twin", imageDataUrl: string): Promise<ReadResult<TwinCard>>;

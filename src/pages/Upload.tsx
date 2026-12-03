@@ -10,13 +10,39 @@ export interface Reading<T> {
   confidence: Confidence;
 }
 
-function fileToDataUrl(file: File): Promise<string> {
+// Phone screenshots are often 2-5 MB. Base64-encoded for the JSON request, that can exceed the
+// hosting platform's request body limit before our code even runs. Screenshots are mostly flat
+// color and text, so downscaling and re-encoding as JPEG shrinks them drastically (usually well
+// under 500 KB) with no visible loss for the vision model to read. This also means the image
+// never needs to touch any storage: it's resized in memory, in the browser, then sent.
+const MAX_DIMENSION = 1600;
+const JPEG_QUALITY = 0.85;
+
+function loadImage(file: File): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(new Error("Could not read that file."));
-    reader.readAsDataURL(file);
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Could not load that image."));
+    img.src = URL.createObjectURL(file);
   });
+}
+
+async function fileToCompressedDataUrl(file: File): Promise<string> {
+  const img = await loadImage(file);
+  try {
+    const scale = Math.min(1, MAX_DIMENSION / Math.max(img.naturalWidth, img.naturalHeight));
+    const width = Math.max(1, Math.round(img.naturalWidth * scale));
+    const height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Could not process that image.");
+    ctx.drawImage(img, 0, 0, width, height);
+    return canvas.toDataURL("image/jpeg", JPEG_QUALITY);
+  } finally {
+    URL.revokeObjectURL(img.src);
+  }
 }
 
 function Slot<T>({
@@ -42,7 +68,7 @@ function Slot<T>({
     setStatus("reading");
     setError(null);
     try {
-      const dataUrl = await fileToDataUrl(file);
+      const dataUrl = await fileToCompressedDataUrl(file);
       if (kind === "twin") {
         const res = await readScreenshot("twin", dataUrl);
         if (!res.ok) {
